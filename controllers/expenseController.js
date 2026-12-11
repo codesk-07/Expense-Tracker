@@ -1,5 +1,4 @@
 
-const { Model } = require('sequelize');
 const Expense = require('../models/expenses');
 
 // POST: Add Expense
@@ -7,27 +6,41 @@ const addExpense = async (req, res) => {
     try {
         const { amount, description, category } = req.body;
 
+        console.log("Received expense:", req.body);
+        console.log("Logged-in user ID:", req.userId);
+
         const expense = await Expense.create({
             amount,
             description,
-            category
+            category,
+            userId: req.userId
         });
 
+        console.log("Expense created:", expense.toJSON());
+
         res.status(201).json({
-            message: "Expense added successfully",
+            message: 'Expense added successfully',
             expense
         });
 
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error("ADD EXPENSE ERROR:", error);
+
+        res.status(500).json({
+            message: 'Failed to add expense',
+            error: error.message
+        });
     }
 };
 
-
-// GET: Fetch All Expenses
-    const getExpenses = async (req, res) => {
+// GET: Fetch Logged-in User's Expenses
+const getExpenses = async (req, res) => {
     try {
-        const expenses = await Expense.findAll();
+        const expenses = await Expense.findAll({
+            where: {
+                userId: req.userId
+            }
+        });
 
         res.status(200).json(expenses);
 
@@ -36,12 +49,19 @@ const addExpense = async (req, res) => {
     }
 };
 
+
+// PUT: Update Expense
 const updateExpense = async (req, res) => {
     try {
         const { id } = req.params;
         const { amount, description, category } = req.body;
 
-        const expense = await Expense.findByPk(id);
+        const expense = await Expense.findOne({
+            where: {
+                id,
+                userId: req.userId
+            }
+        });
 
         if (!expense) {
             return res.status(404).json({
@@ -65,11 +85,18 @@ const updateExpense = async (req, res) => {
     }
 };
 
+
+// DELETE: Delete Expense
 const deleteExpense = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const expense = await Expense.findByPk(id);
+        const expense = await Expense.findOne({
+            where: {
+                id,
+                userId: req.userId
+            }
+        });
 
         if (!expense) {
             return res.status(404).json({
@@ -88,9 +115,10 @@ const deleteExpense = async (req, res) => {
     }
 };
 
-module.exports ={
+
+module.exports = {
     addExpense,
     getExpenses,
     updateExpense,
-    deleteExpense 
-}
+    deleteExpense
+};
