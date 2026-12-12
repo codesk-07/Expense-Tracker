@@ -18,11 +18,7 @@
 
         <h1>Expense Tracker</h1>
 
-        <div class="text-end mb-3">
-    <button id="buyPremiumBtn" class="btn btn-warning">
-        Buy Premium Membership
-    </button>
-</div>
+   
 
         <!-- LOGIN SECTION: Visible first -->
         <section id="loginSection">
@@ -90,6 +86,23 @@
 
         <!-- EXPENSE TRACKER DASHBOARD: Hidden initially -->
         <section id="dashboardSection" style="display: none;">
+
+
+
+            <div id="premiumMessage"
+     class="alert alert-success text-center"
+     style="display: none;">
+    You are a premium user now
+</div>
+
+
+     <div class="text-end mb-3">
+
+    <button id="buyPremiumBtn" class="btn btn-warning">
+        Buy Premium Membership
+    </button>
+</div>
+
 
             <button type="button" id="logoutBtn"
                 class="btn btn-danger">

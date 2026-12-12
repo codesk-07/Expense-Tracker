@@ -38,6 +38,7 @@ function showDashboard() {
     dashboardSection.style.display = "block";
 
     fetchExpenses();
+    fetchCurrentUser();
 }
 
 
@@ -379,3 +380,41 @@ buyPremiumBtn.addEventListener("click", async () => {
         buyPremiumBtn.innerText = "Buy Premium Membership";
     }
 });
+
+
+function showPremiumStatus(user) {
+    const premiumMessage = document.getElementById("premiumMessage");
+    const buyPremiumBtn = document.getElementById("buyPremiumBtn");
+
+    if (user.isPremium === true) {
+        premiumMessage.style.display = "block";
+        buyPremiumBtn.style.display = "none";
+    } else {
+        premiumMessage.style.display = "none";
+        buyPremiumBtn.style.display = "inline-block";
+    }
+}
+async function fetchCurrentUser() {
+    try {
+        const response = await fetch(`${AUTH_URL}/me`, {
+            method: "GET",
+            headers: getAuthHeaders()
+        });
+
+        if (response.status === 401) {
+            handleUnauthorized();
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to fetch user");
+        }
+
+        showPremiumStatus(data);
+
+    } catch (error) {
+        console.error("Error fetching current user:", error);
+    }
+}
