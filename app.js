@@ -9,9 +9,11 @@ const sequelize = require('./utils/db-connection');
 
 const expenseRoutes = require('./routes/expenseRoute');
 const authRoutes = require('./routes/authRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
 
 const Expense = require('./models/expenses');
 const User = require('./models/User');
+const Order = require('./models/Order');
 
 const app = express();
 
@@ -44,6 +46,16 @@ Expense.belongsTo(User, {
     }
 });
 
+
+User.hasMany(Order, {
+    foreignKey: 'userId',
+    onDelete: 'CASCADE'
+});
+
+Order.belongsTo(User, {
+    foreignKey: 'userId'
+});
+
 // =====================================
 // 3. SERVE FRONTEND FILES
 // =====================================
@@ -56,6 +68,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/auth', authRoutes);
 app.use('/expenses', expenseRoutes);
+app.use('/payment', paymentRoutes);
+
 
 // =====================================
 // 5. DATABASE CONNECTION & SERVER

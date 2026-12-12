@@ -332,3 +332,50 @@ if (savedToken) {
     signupSection.style.display = "none";
     dashboardSection.style.display = "none";
 }
+
+
+
+
+const buyPremiumBtn = document.getElementById("buyPremiumBtn");
+
+// Initialize Cashfree SDK
+const cashfree = Cashfree({
+    mode: "sandbox"
+});
+
+buyPremiumBtn.addEventListener("click", async () => {
+    try {
+        buyPremiumBtn.disabled = true;
+        buyPremiumBtn.innerText = "Processing...";
+
+        // 1. Ask backend to create an order
+        const response = await fetch("/payment/create-order", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${localStorage.getItem("token")}`
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to create order");
+        }
+
+        // 2. Open Cashfree Checkout
+        const result = await cashfree.checkout({
+            paymentSessionId: data.paymentSessionId,
+            redirectTarget: "_self"
+        });
+
+        console.log("Cashfree checkout result:", result);
+
+    } catch (error) {
+        console.error("Payment error:", error);
+        alert(error.message || "Unable to start payment");
+    } finally {
+        buyPremiumBtn.disabled = false;
+        buyPremiumBtn.innerText = "Buy Premium Membership";
+    }
+});
