@@ -1,5 +1,7 @@
 
+
 const Expense = require('../models/expenses');
+const sequelize = require('../utils/db-connection');
 const { suggestCategory } = require('../utils/gemini');
 // POST: Add Expense
 
@@ -16,7 +18,7 @@ const addExpense = async (req, res) => {
         // Ask Gemini to suggest a category
         let category = await suggestCategory(description);
         console.log("AI Generated Category:", category);
-        
+
         // Validate AI response
         const allowedCategories = [
             'Food',
@@ -34,12 +36,17 @@ const addExpense = async (req, res) => {
         }
 
         // Save expense with AI-generated category
-        const expense = await Expense.create({
-            amount,
-            description,
-            category,
-            userId: req.userId
-        });
+   const expense = await sequelize.transaction(async (t) => {
+
+    const expense = await Expense.create({
+        amount,
+        description,
+        category,
+        userId: req.userId
+    }, { transaction: t });
+
+    return expense;
+});
 
         res.status(201).json({
             message: 'Expense added successfully',
@@ -74,16 +81,33 @@ const getExpenses = async (req, res) => {
 
 
 // PUT: Update Expense
+
 const updateExpense = async (req, res) => {
     try {
         const { id } = req.params;
         const { amount, description, category } = req.body;
 
-        const expense = await Expense.findOne({
-            where: {
-                id,
-                userId: req.userId
+        const expense = await sequelize.transaction(async (t) => {
+
+            const expense = await Expense.findOne({
+                where: {
+                    id,
+                    userId: req.userId
+                },
+                transaction: t
+            });
+
+            if (!expense) {
+                return null;
             }
+
+            await expense.update({
+                amount,
+                description,
+                category
+            }, { transaction: t });
+
+            return expense;
         });
 
         if (!expense) {
@@ -91,12 +115,6 @@ const updateExpense = async (req, res) => {
                 message: 'Expense not found'
             });
         }
-
-        await expense.update({
-            amount,
-            description,
-            category
-        });
 
         res.status(200).json({
             message: 'Expense updated successfully',
@@ -104,39 +122,62 @@ const updateExpense = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Update expense error:', error);
+
+        res.status(500).json({
+            message: 'Unable to update expense'
+        });
     }
 };
 
 
+
 // DELETE: Delete Expense
+
 const deleteExpense = async (req, res) => {
     try {
         const { id } = req.params;
 
-        const expense = await Expense.findOne({
-            where: {
-                id,
-                userId: req.userId
+        const deleted = await sequelize.transaction(async (t) => {
+
+            const expense = await Expense.findOne({
+                where: {
+                    id,
+                    userId: req.userId
+                },
+                transaction: t
+            });
+
+            if (!expense) {
+                return false;
             }
+
+            await expense.destroy({
+                transaction: t
+            });
+
+            return true;
         });
 
-        if (!expense) {
+        if (!deleted) {
             return res.status(404).json({
                 message: 'Expense not found'
             });
         }
-
-        await expense.destroy();
 
         res.status(200).json({
             message: 'Expense deleted successfully'
         });
 
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Delete expense error:', error);
+
+        res.status(500).json({
+            message: 'Unable to delete expense'
+        });
     }
 };
+
 
 
 module.exports = {
