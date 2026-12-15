@@ -1,14 +1,39 @@
 
 const Expense = require('../models/expenses');
-
+const { suggestCategory } = require('../utils/gemini');
 // POST: Add Expense
+
 const addExpense = async (req, res) => {
     try {
-        const { amount, description, category } = req.body;
+        const { amount, description } = req.body;
 
-        console.log("Received expense:", req.body);
-        console.log("Logged-in user ID:", req.userId);
+        if (!amount || !description) {
+            return res.status(400).json({
+                message: 'Amount and description are required'
+            });
+        }
 
+        // Ask Gemini to suggest a category
+        let category = await suggestCategory(description);
+        console.log("AI Generated Category:", category);
+        
+        // Validate AI response
+        const allowedCategories = [
+            'Food',
+            'Travel',
+            'Shopping',
+            'Bills',
+            'Entertainment',
+            'Healthcare',
+            'Education',
+            'Other'
+        ];
+
+        if (!allowedCategories.includes(category)) {
+            category = 'Other';
+        }
+
+        // Save expense with AI-generated category
         const expense = await Expense.create({
             amount,
             description,
@@ -16,22 +41,20 @@ const addExpense = async (req, res) => {
             userId: req.userId
         });
 
-        console.log("Expense created:", expense.toJSON());
-
         res.status(201).json({
             message: 'Expense added successfully',
             expense
         });
 
     } catch (error) {
-        console.error("ADD EXPENSE ERROR:", error);
+        console.error('AI expense error:', error);
 
         res.status(500).json({
-            message: 'Failed to add expense',
-            error: error.message
+            message: 'Unable to add expense'
         });
     }
 };
+
 
 // GET: Fetch Logged-in User's Expenses
 const getExpenses = async (req, res) => {
