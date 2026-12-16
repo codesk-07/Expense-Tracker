@@ -38,6 +38,44 @@
                 </button>
             </form>
 
+
+<button type="button" id="forgotPasswordBtn"
+        class="btn btn-link">
+    Forgot Password?
+</button>
+
+<div id="forgotPasswordSection" style="display: none;">
+    <h4>Forgot Password</h4>
+
+    <form id="forgotPasswordForm">
+        <div class="mb-3">
+            <label for="forgotEmail" class="form-label">
+                Enter your registered email
+            </label>
+
+            <input
+                type="email"
+                id="forgotEmail"
+                class="form-control"
+                placeholder="Enter your email"
+                required
+            >
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Submit
+        </button>
+
+        <button type="button" id="backToLogin"
+                class="btn btn-secondary">
+            Back to Login
+        </button>
+    </form>
+
+    <p id="forgotPasswordMessage"></p>
+</div>
+
+
             <p id="loginMessage"></p>
 
             <p>
@@ -151,7 +189,7 @@
         </section>
 
     </main>
-
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

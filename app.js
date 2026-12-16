@@ -10,7 +10,7 @@ const sequelize = require('./utils/db-connection');
 const expenseRoutes = require('./routes/expenseRoute');
 const authRoutes = require('./routes/authRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
-
+const passwordRoutes = require('./routes/passwordRoutes');
 const Expense = require('./models/expenses');
 const User = require('./models/User');
 const Order = require('./models/Order');
@@ -24,7 +24,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
+app.use('/password', passwordRoutes);
 // =====================================
 // 2. DATABASE ASSOCIATIONS
 // =====================================

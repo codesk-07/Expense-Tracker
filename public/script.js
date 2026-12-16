@@ -10,6 +10,53 @@ const loginSection = document.getElementById("loginSection");
 const signupSection = document.getElementById("signupSection");
 const dashboardSection = document.getElementById("dashboardSection");
 
+
+
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+const forgotPasswordSection = document.getElementById("forgotPasswordSection");
+const forgotPasswordForm = document.getElementById("forgotPasswordForm");
+const backToLogin = document.getElementById("backToLogin");
+
+forgotPasswordBtn.addEventListener("click", () => {
+    document.getElementById("loginForm").style.display = "none";
+    forgotPasswordBtn.style.display = "none";
+    forgotPasswordSection.style.display = "block";
+});
+
+forgotPasswordForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById("forgotEmail").value;
+    const message = document.getElementById("forgotPasswordMessage");
+
+    try {
+        message.innerText = "Sending email...";
+
+        const response = await axios.post(
+            "/password/forgotpassword",
+            { email }
+        );
+
+        message.innerText = response.data.message;
+        message.style.color = "green";
+
+        forgotPasswordForm.reset();
+
+    } catch (error) {
+        message.innerText =
+            error.response?.data?.message || "Unable to send email.";
+
+        message.style.color = "red";
+    }
+});
+
+backToLogin.addEventListener("click", () => {
+    forgotPasswordSection.style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    forgotPasswordBtn.style.display = "inline-block";
+});
+
+
 // Switch between Login and Signup
 document.getElementById("showSignup").addEventListener("click", () => {
     loginSection.style.display = "none";

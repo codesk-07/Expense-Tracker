@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/codesk-07/Expense-Tracker#readme",
   "dependencies": {
+    "@getbrevo/brevo": "^6.3.0",
     "@google/genai": "^3.9.0",
     "bcrypt": "^6.0.0",
     "cashfree-pg": "^6.0.6",
