@@ -5,6 +5,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 
+
 const sequelize = require('./utils/db-connection');
 
 const expenseRoutes = require('./routes/expenseRoute');
@@ -14,6 +15,7 @@ const passwordRoutes = require('./routes/passwordRoutes');
 const Expense = require('./models/expenses');
 const User = require('./models/User');
 const Order = require('./models/Order');
+const ForgotPasswordRequest = require('./models/ForgotPasswordRequest');
 
 const app = express();
 
@@ -46,6 +48,8 @@ Expense.belongsTo(User, {
     }
 });
 
+User.hasMany(ForgotPasswordRequest);
+ForgotPasswordRequest.belongsTo(User);
 
 User.hasMany(Order, {
     foreignKey: 'userId',
