@@ -1,9 +1,11 @@
 
 const container = document.getElementById("container");
 const add_btn = document.getElementById("add_btn");
-
+let currentPage = 1;
+const expensesPerPage = 10;
 
 let allExpenses = [];
+
 let currentReportPeriod = "daily";
 let isPremiumUser = false;
 
@@ -217,15 +219,12 @@ async function fetchExpenses() {
         }
 
         const expenses = await response.json();
+
         allExpenses = expenses;
+        currentPage = 1;
+
+        displayExpensesPage();
         renderReport(currentReportPeriod);
-        console.log("Expense data:", allExpenses);
-
-        container.innerHTML = "";
-
-        expenses.forEach((expense) => {
-            displayExpense(expense);
-        });
 
     } catch (error) {
         console.log("Error fetching expenses:", error);
@@ -371,7 +370,7 @@ async function deleteExpense(id) {
 
         if (response.ok) {
             alert("Expense deleted successfully");
-            fetchExpenses();
+           await fetchExpenses();
         } else {
             alert("Could not delete expense");
         }
@@ -606,4 +605,52 @@ document.getElementById("downloadReportBtn").addEventListener("click", () => {
     link.click();
 
     URL.revokeObjectURL(url);
+});
+function displayExpensesPage() {
+    const container = document.getElementById("container");
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(allExpenses.length / expensesPerPage)
+    );
+
+    // Make sure current page is valid
+    currentPage = Math.min(currentPage, totalPages);
+
+    // Calculate which expenses to display
+    const startIndex = (currentPage - 1) * expensesPerPage;
+    const endIndex = startIndex + expensesPerPage;
+
+    const expensesToDisplay = allExpenses.slice(startIndex, endIndex);
+
+    // Clear previous expenses
+    container.innerHTML = "";
+
+    // Display only 10 expenses
+    expensesToDisplay.forEach(expense => {
+        displayExpense(expense);
+    });
+
+    // Update pagination information
+    document.getElementById("pageInfo").textContent =
+        `Page ${currentPage} of ${totalPages}`;
+
+    document.getElementById("prevPage").disabled = currentPage === 1;
+    document.getElementById("nextPage").disabled =
+        currentPage === totalPages;
+}
+document.getElementById("prevPage").addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        displayExpensesPage();
+    }
+});
+
+document.getElementById("nextPage").addEventListener("click", () => {
+    const totalPages = Math.ceil(allExpenses.length / expensesPerPage);
+
+    if (currentPage < totalPages) {
+        currentPage++;
+        displayExpensesPage();
+    }
 });
