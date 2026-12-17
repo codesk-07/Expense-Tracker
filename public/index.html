@@ -184,6 +184,92 @@
                 </button>
 
                 <div id="container"></div>
+           
+
+<!-- PREMIUM EXPENSE AND INCOME REPORT -->
+<div id="reportSection" class="report-section mt-5">
+
+    <h2 class="text-center">Day to Day Expenses</h2>
+
+    <div class="text-center mb-4">
+        <h3 id="reportYear">2026</h3>
+        <h4 id="reportMonth">Monthly Report</h4>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="report-card income-card">
+                <h5>Total Income</h5>
+                <h3 id="totalIncome">₹0.00</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card expense-card">
+                <h5>Total Expenses</h5>
+                <h3 id="totalExpenses">₹0.00</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card savings-card">
+                <h5>Total Savings</h5>
+                <h3 id="totalSavings">₹0.00</h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Report Filters -->
+    <div class="report-filters mb-3">
+        <button class="btn btn-outline-primary active"
+                data-period="daily">Daily</button>
+
+        <button class="btn btn-outline-primary"
+                data-period="weekly">Weekly</button>
+
+        <button class="btn btn-outline-primary"
+                data-period="monthly">Monthly</button>
+    </div>
+
+    <!-- Daily / Weekly / Monthly Report -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Income</th>
+                    <th>Expense</th>
+                </tr>
+            </thead>
+
+            <tbody id="reportTableBody">
+                <tr>
+                    <td colspan="4" class="text-center">
+                        No records available
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Download -->
+    <div class="text-end mb-5">
+        <button id="downloadReportBtn"
+                class="btn btn-success"
+                disabled>
+            Download Report
+        </button>
+
+        <p id="downloadMessage" class="text-muted small mt-2">
+            Premium membership required to download reports.
+        </p>
+    </div>
+
+</div>
 
             </div>
         </section>
