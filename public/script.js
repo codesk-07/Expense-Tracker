@@ -2,7 +2,7 @@
 const container = document.getElementById("container");
 const add_btn = document.getElementById("add_btn");
 let currentPage = 1;
-const expensesPerPage = 10;
+let expensesPerPage = Number(localStorage.getItem("expensesPerPage")) || 10;
 
 let allExpenses = [];
 
