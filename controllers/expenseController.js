@@ -5,9 +5,10 @@ const sequelize = require('../utils/db-connection');
 const { suggestCategory } = require('../utils/gemini');
 // POST: Add Expense
 
+
 const addExpense = async (req, res) => {
     try {
-        const { amount, description } = req.body;
+        const { amount, description, note } = req.body;
 
         if (!amount || !description) {
             return res.status(400).json({
@@ -15,11 +16,11 @@ const addExpense = async (req, res) => {
             });
         }
 
-        // Ask Gemini to suggest a category
+        // AI suggests category
         let category = await suggestCategory(description);
+
         console.log("AI Generated Category:", category);
 
-        // Validate AI response
         const allowedCategories = [
             'Food',
             'Travel',
@@ -35,18 +36,16 @@ const addExpense = async (req, res) => {
             category = 'Other';
         }
 
-        // Save expense with AI-generated category
-   const expense = await sequelize.transaction(async (t) => {
-
-    const expense = await Expense.create({
-        amount,
-        description,
-        category,
-        userId: req.userId
-    }, { transaction: t });
-
-    return expense;
-});
+        // Save expense using transaction
+        const expense = await sequelize.transaction(async (t) => {
+            return await Expense.create({
+                amount,
+                description,
+                category,
+                note,
+                userId: req.userId
+            }, { transaction: t });
+        });
 
         res.status(201).json({
             message: 'Expense added successfully',
@@ -61,6 +60,7 @@ const addExpense = async (req, res) => {
         });
     }
 };
+
 
 
 // GET: Fetch Logged-in User's Expenses

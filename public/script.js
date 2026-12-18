@@ -2,8 +2,12 @@
 const container = document.getElementById("container");
 const add_btn = document.getElementById("add_btn");
 let currentPage = 1;
-let expensesPerPage = Number(localStorage.getItem("expensesPerPage")) || 10;
+const savedPageSize = Number(localStorage.getItem("expensesPerPage"));
 
+let expensesPerPage = [5, 10, 20, 30, 40].includes(savedPageSize)
+    ? savedPageSize
+    : 10;
+    
 let allExpenses = [];
 
 let currentReportPeriod = "daily";
@@ -653,4 +657,22 @@ document.getElementById("nextPage").addEventListener("click", () => {
         currentPage++;
         displayExpensesPage();
     }
+});
+
+const pageSizeSelect = document.getElementById("pageSize");
+
+// Restore previously saved preference
+pageSizeSelect.value = expensesPerPage;
+
+pageSizeSelect.addEventListener("change", () => {
+    expensesPerPage = Number(pageSizeSelect.value);
+
+    // Save preference in localStorage
+    localStorage.setItem("expensesPerPage", expensesPerPage);
+
+    // Reset to first page
+    currentPage = 1;
+
+    // Refresh displayed expenses
+    displayExpensesPage();
 });
